@@ -2,26 +2,28 @@
 
 ## プロジェクト概要
 
-パスワード生成Webアプリ。Docker上でNext.js（App Router）を動かす構成。
+パスワード生成をはじめとする開発者向けツール集のWebアプリ。Next.js（App Router）をローカルで動かす構成（Dockerは使わない）。
 
 ## 技術スタック
 
-- Next.js 16 (App Router) / React 19 / TypeScript 5.9
+- Next.js 16 (App Router) / React 19 / TypeScript 6
 - shadcn/ui (New York) + Tailwind CSS v4
-- react-hook-form / pnpm / Docker Compose
+- react-hook-form / pnpm
 - ESLint v10 + typescript-eslint（flat config）
 - vitest + @testing-library/react
 
-## コマンド
+## 実行環境
 
-すべてのコマンドはDockerコンテナ内で実行する。`docker compose exec node` を経由すること。利用可能なコマンドは `package.json` の `scripts` と `Makefile` を参照すること。
+- Node.js は `.node-version` のバージョン（26系）を使う。`package.json` の `engines` も参照。
+- pnpm は `package.json` の `packageManager` で固定されたバージョンが自動で使われる。
+- コマンドはローカルで実行する。利用可能なコマンドは `package.json` の `scripts` を参照すること。
 
 ## 実装後の確認
 
 実装後は必ず以下を順番に実行し、すべてパスすることを確認する。
 
 ```bash
-docker compose exec node pnpm run lint
-docker compose exec node pnpm run test
-docker compose exec node pnpm run build
+pnpm run lint
+pnpm run test
+pnpm run build
 ```

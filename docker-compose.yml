@@ -1,9 +1,0 @@
-services:
-  node:
-    build:
-      context: ./docker/node
-    tty: true
-    volumes:
-      - .:/var/www/src
-    ports:
-      - "3000:3000"
