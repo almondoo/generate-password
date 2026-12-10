@@ -3,7 +3,7 @@
 import { findToolByPath } from '@/lib/tools';
 import { motion } from 'motion/react';
 import { usePathname } from 'next/navigation';
-import { useEffect, type ComponentType, type ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 interface ToolPageLayoutProps {
   icon: ComponentType<{ className?: string }>;
@@ -26,12 +26,8 @@ const ToolPageLayout = ({
   contentClassName = 'space-y-4',
   afterCard,
 }: ToolPageLayoutProps) => {
+  // タブのタイトルは各ルートの layout.tsx（toolMetadata）で設定する
   const tool = findToolByPath(usePathname());
-
-  // ツールごとにタブのタイトルを設定（復元は不要）
-  useEffect(() => {
-    document.title = `${title} — gen/tools`;
-  }, [title]);
 
   return (
     <motion.div

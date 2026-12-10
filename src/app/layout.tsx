@@ -21,7 +21,11 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Generator Tools',
+  // 各ツールの layout.tsx で設定した title に「| gen/tools」を付ける（トップはパスワード生成）
+  title: {
+    default: 'パスワード生成 | gen/tools',
+    template: '%s | gen/tools',
+  },
   description: 'パスワード・UUID・トークン・ハッシュなどを生成する',
 };
 
