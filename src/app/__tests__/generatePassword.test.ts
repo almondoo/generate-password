@@ -19,7 +19,7 @@ const defaultInputs: PasswordInputs = {
   generatedNumber: 1,
 };
 
-function makeInputs(overrides: Partial<PasswordInputs> & { custom?: Partial<PasswordInputs['custom']> }): PasswordInputs {
+function makeInputs(overrides: Partial<Omit<PasswordInputs, 'custom'>> & { custom?: Partial<PasswordInputs['custom']> }): PasswordInputs {
   return {
     ...defaultInputs,
     ...overrides,

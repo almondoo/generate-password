@@ -1,7 +1,7 @@
-import pako from 'pako';
+import { gzip, ungzip } from 'pako';
 
 export function compressGzip(text: string): string {
-  const compressed = pako.gzip(text);
+  const compressed = gzip(text);
   const chunkSize = 8192;
   const parts: string[] = [];
   for (let i = 0; i < compressed.length; i += chunkSize) {
@@ -16,5 +16,5 @@ export function decompressGzip(base64: string): string {
   for (let i = 0; i < binary.length; i++) {
     bytes[i] = binary.charCodeAt(i);
   }
-  return pako.ungzip(bytes, { to: 'string' });
+  return ungzip(bytes, { toText: true });
 }
