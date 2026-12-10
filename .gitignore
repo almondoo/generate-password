@@ -44,3 +44,6 @@ tmp/
 
 # playwright
 .playwright-mcp/
+
+# env（vercel link が生成する .env.local など）
+.env*
