@@ -3,7 +3,9 @@
 import { CopyButton } from '@/components/CopyButton';
 import { Button } from '@/components/ui/button';
 import ToolPageLayout from '@/components/ToolPageLayout';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import { Replace } from 'lucide-react';
@@ -71,14 +73,14 @@ const TextReplacePage = () => {
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
+      <Label htmlFor="replace-use-regex" className="option-chip w-fit">
+        <Checkbox
+          id="replace-use-regex"
           checked={useRegex}
-          onChange={(e) => setUseRegex(e.target.checked)}
+          onCheckedChange={(checked) => setUseRegex(checked === true)}
         />
         正規表現を使用
-      </label>
+      </Label>
 
       <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
         <Button type="button" className="w-full" onClick={handleReplace}>

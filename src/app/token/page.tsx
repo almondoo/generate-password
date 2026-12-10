@@ -37,7 +37,7 @@ const TokenPage = () => {
     <GeneratorPage icon={TicketCheck} title="ランダムトークン生成" buttonLabel="トークン生成" results={generatedTokens} onSubmit={handleSubmit(onSubmit)}>
       {/* 形式 */}
       <div className="space-y-2">
-        <Label className="text-base font-semibold">形式</Label>
+        <Label className="field-label">形式</Label>
         <Controller
           name="format"
           control={control}
@@ -45,16 +45,16 @@ const TokenPage = () => {
             <RadioGroup
               value={field.value}
               onValueChange={(v) => field.onChange(v as TokenFormat)}
-              className="flex gap-3"
+              className="flex flex-wrap gap-2"
             >
               {TOKEN_FORMATS.map(({ value, label }) => (
                 <Label
                   key={value}
                   htmlFor={`format-${value}`}
-                  className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-normal transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+                  className="option-chip whitespace-nowrap"
                 >
                   <RadioGroupItem value={value} id={`format-${value}`} />
-                  {label}
+                  <span className="whitespace-nowrap">{label}</span>
                 </Label>
               ))}
             </RadioGroup>
@@ -64,7 +64,7 @@ const TokenPage = () => {
 
       {/* バイト長 */}
       <div className="space-y-2">
-        <Label htmlFor="byteLengthField" className="text-base font-semibold">
+        <Label htmlFor="byteLengthField" className="field-label">
           バイト長
         </Label>
         <Controller
@@ -86,7 +86,7 @@ const TokenPage = () => {
 
       {/* 生成数 */}
       <div className="space-y-2">
-        <Label htmlFor="generatedNumberField" className="text-base font-semibold">
+        <Label htmlFor="generatedNumberField" className="field-label">
           生成数
         </Label>
         <Controller

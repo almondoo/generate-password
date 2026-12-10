@@ -30,10 +30,17 @@ const MarkdownPreviewPage = () => {
         </div>
         <div className="space-y-2">
           <p className="text-sm font-medium">プレビュー</p>
-          <div className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-4 min-h-[20rem] overflow-auto">
-            <ReactMarkdown remarkPlugins={remarkPlugins}>
-              {markdown}
-            </ReactMarkdown>
+          {/* モバイルは空の余白を抑えるため min-h を小さくする */}
+          <div className="prose prose-sm dark:prose-invert max-w-none rounded-md border p-4 min-h-32 sm:min-h-64 md:min-h-[20rem] overflow-auto">
+            {markdown.trim() ? (
+              <ReactMarkdown remarkPlugins={remarkPlugins}>
+                {markdown}
+              </ReactMarkdown>
+            ) : (
+              <p className="m-0 text-muted-foreground">
+                Markdownを入力するとここにプレビューが表示されます
+              </p>
+            )}
           </div>
         </div>
       </div>

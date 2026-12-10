@@ -1,194 +1,114 @@
 'use client';
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { useCommandPalette } from '@/components/CommandPalette';
+import ThemeToggle from '@/components/ThemeToggle';
+import ToolNav from '@/components/ToolNav';
+import { Button } from '@/components/ui/button';
 import {
   Sheet,
   SheetContent,
+  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { Button } from '@/components/ui/button';
-import { ChevronDown, Menu, Wrench } from 'lucide-react';
+import { useIsMac } from '@/hooks/useIsMac';
+import { Menu, Search } from 'lucide-react';
 import Link from 'next/link';
-import { motion } from 'motion/react';
-import { useState } from 'react';
-
-const navCategories = [
-  {
-    label: '生成',
-    items: [
-      { label: 'パスワード', href: '/' },
-      { label: 'UUID', href: '/uuid' },
-      { label: 'ULID', href: '/ulid' },
-      { label: 'PIN', href: '/pin' },
-      { label: 'トークン', href: '/token' },
-      { label: 'パスフレーズ', href: '/passphrase' },
-      { label: 'Lorem Ipsum', href: '/lorem-ipsum' },
-    ],
-  },
-  {
-    label: 'エンコード/デコード',
-    items: [
-      { label: 'Base64', href: '/base64' },
-      { label: 'URLエンコード', href: '/url-encode' },
-      { label: 'JWT', href: '/jwt' },
-      { label: 'ハッシュ', href: '/hash' },
-      { label: 'HTMLエンティティ', href: '/html-entity' },
-      { label: 'Unicode', href: '/unicode' },
-      { label: 'HEX/テキスト', href: '/hex-text' },
-      { label: 'GZIP', href: '/gzip' },
-    ],
-  },
-  {
-    label: '変換/フォーマット',
-    items: [
-      { label: 'JSON整形', href: '/json' },
-      { label: 'Unix時間変換', href: '/unix-time' },
-      { label: 'JSON 変換', href: '/json-convert' },
-      { label: 'SQL整形', href: '/sql-format' },
-      { label: 'XML整形', href: '/xml-format' },
-      { label: '数値基数変換', href: '/number-base' },
-      { label: 'ケース変換', href: '/case-convert' },
-      { label: '色変換', href: '/color-convert' },
-    ],
-  },
-  {
-    label: 'テスト/検証',
-    items: [
-      { label: '正規表現', href: '/regex-test' },
-      { label: 'JSONPath', href: '/jsonpath' },
-      { label: 'Cron式', href: '/cron' },
-    ],
-  },
-  {
-    label: 'テキスト',
-    items: [
-      { label: 'diff比較', href: '/diff' },
-      { label: '文字数カウント', href: '/char-count' },
-      { label: 'Markdown', href: '/markdown-preview' },
-      { label: 'テキストソート', href: '/text-sort' },
-      { label: 'テキスト置換', href: '/text-replace' },
-    ],
-  },
-  {
-    label: 'ネットワーク',
-    items: [
-      { label: 'IPv4サブネット', href: '/ipv4-subnet' },
-      { label: 'IPアドレス変換', href: '/ip-convert' },
-      { label: 'HTTPステータス', href: '/http-status' },
-      { label: 'User-Agent', href: '/user-agent' },
-    ],
-  },
-  {
-    label: 'ツール',
-    items: [
-      { label: 'QRコード', href: '/qrcode' },
-      { label: 'カラーピッカー', href: '/color-picker' },
-      { label: 'Base64画像', href: '/base64-image' },
-      { label: 'OGPプレビュー', href: '/ogp-preview' },
-      { label: 'パーセント計算', href: '/percent-calc' },
-    ],
-  },
-];
+import { useRef, useState } from 'react';
 
 const Header = () => {
   const [sheetOpen, setSheetOpen] = useState(false);
+  const openPaletteRef = useRef(false);
+  const { openCommandPalette } = useCommandPalette();
+  const isMac = useIsMac();
 
   return (
-    <motion.header
-      className="space-y-3"
-      initial={{ opacity: 0, y: -12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: 'easeOut' }}
-    >
-      <div className="flex items-center justify-between">
-        <Link href="/" className="group flex items-center gap-2.5 text-2xl font-bold tracking-tight">
-          <Wrench className="h-6 w-6 text-primary transition-transform duration-200 group-hover:rotate-[-20deg]" />
-          Generator Tools
-        </Link>
-
-        {/* モバイル: ハンバーガーメニュー */}
+    <header className="sticky top-0 z-40 h-14 border-b bg-background/75 backdrop-blur-md">
+      <div className="flex h-full items-center gap-2 px-3 sm:px-4">
+        {/* モバイル: ナビゲーションシート */}
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
           <SheetTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              aria-label="メニューを開く"
-            >
-              <Menu className="h-5 w-5" />
+            <Button variant="ghost" size="icon" className="shrink-0 lg:hidden"aria-label="メニューを開く">
+              <Menu aria-hidden="true" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="overflow-y-auto">
-            <SheetHeader>
-              <SheetTitle>メニュー</SheetTitle>
+          <SheetContent
+            side="left"
+            className="gap-0 overflow-hidden"
+            onCloseAutoFocus={(e) => {
+              // パレットを開く場合はフォーカスをパレット側に残す
+              if (openPaletteRef.current) {
+                e.preventDefault();
+                openPaletteRef.current = false;
+              }
+            }}
+          >
+            <SheetHeader className="relative z-20 border-b bg-background">
+              <SheetTitle className="font-mono">gen/tools</SheetTitle>
+              <SheetDescription className="sr-only">ツールの一覧から移動します</SheetDescription>
             </SheetHeader>
-            <nav aria-label="メインナビゲーション" className="px-4 pb-4">
-              {navCategories.map((category) => (
-                <div key={category.label} className="mb-4">
-                  <p className="mb-1 text-xs font-medium text-muted-foreground">
-                    {category.label}
-                  </p>
-                  <ul className="space-y-0.5">
-                    {category.items.map((item) => (
-                      <li key={item.label}>
-                        <Link
-                          href={item.href}
-                          onClick={() => setSheetOpen(false)}
-                          className="block rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-accent"
-                        >
-                          {item.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </nav>
+            <div className="px-3 pt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  openPaletteRef.current = true;
+                  setSheetOpen(false);
+                  openCommandPalette();
+                }}
+                className="flex h-11 w-full cursor-pointer touch-manipulation items-center gap-2 rounded-lg border border-input px-3 text-sm text-muted-foreground transition-colors duration-150 outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                <Search aria-hidden="true" className="size-4 shrink-0" />
+                ツールを検索
+              </button>
+            </div>
+            {/* ヘッダーとは別にスクロールさせ、sticky なカテゴリ名をヘッダーの下に収める */}
+            <div className="min-h-0 flex-1 overflow-y-auto pt-3">
+              <ToolNav
+                inSheet
+                indicatorId="sheet-indicator"
+                onNavigate={() => setSheetOpen(false)}
+                className="px-3 pb-6"
+              />
+            </div>
           </SheetContent>
         </Sheet>
-      </div>
 
-      {/* デスクトップ: ドロップダウンナビゲーション */}
-      <nav
-        aria-label="メインナビゲーション"
-        className="hidden flex-wrap items-center gap-1 md:flex"
-      >
-        {navCategories.map((category, i) => (
-          <motion.div
-            key={category.label}
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.05 * i }}
+        <Link
+          href="/"
+          aria-label="gen/tools ホーム"
+          className="flex h-10 shrink-0 items-center rounded-lg px-2 font-mono text-sm font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          gen/tools
+          <span
+            aria-hidden="true"
+            className="animate-caret ml-1 inline-block h-4 w-2 translate-y-px bg-primary"
+          />
+        </Link>
+
+        {/* 右グループは縮められるようにし、検索トリガーだけが伸縮する（320px でも収まる） */}
+        <div className="ml-auto flex min-w-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            aria-label="ツールを検索"
+            aria-keyshortcuts="Control+K Meta+K"
+            className="flex h-11 w-11 shrink-0 sm:h-10 sm:w-10 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-lg border border-input text-sm text-muted-foreground transition-colors duration-150 outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-coarse:h-11 min-[360px]:w-40 min-[360px]:min-w-0 min-[360px]:shrink min-[360px]:justify-start min-[360px]:px-3 sm:w-64"
           >
-            <DropdownMenu modal={false}>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="group">
-                  {category.label}
-                  <ChevronDown
-                    aria-hidden="true"
-                    className="ml-1 h-3 w-3 transition-transform duration-200 group-data-[state=open]:rotate-180"
-                  />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                {category.items.map((item) => (
-                  <DropdownMenuItem key={item.label} asChild>
-                    <Link href={item.href}>{item.label}</Link>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </motion.div>
-        ))}
-      </nav>
-    </motion.header>
+            <Search aria-hidden="true" className="size-4 shrink-0" />
+            <span className="hidden truncate min-[360px]:inline">ツールを検索…</span>
+            <kbd
+              aria-hidden="true"
+              data-hint
+              className="ml-auto hidden shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[11px] sm:inline"
+            >
+              {isMac ? '⌘K' : 'Ctrl K'}
+            </kbd>
+          </button>
+          <ThemeToggle />
+        </div>
+      </div>
+    </header>
   );
 };
 

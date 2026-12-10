@@ -78,7 +78,7 @@ const Home = () => {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* テキスト入力 */}
         <div className="space-y-2">
-          <Label htmlFor="textField" className="text-base font-semibold">
+          <Label htmlFor="textField" className="field-label">
             テキスト
           </Label>
           <Controller
@@ -93,6 +93,7 @@ const Home = () => {
                 id="textField"
                 placeholder="URLやテキストを入力..."
                 rows={4}
+                className="font-mono"
               />
             )}
           />
@@ -103,7 +104,7 @@ const Home = () => {
 
         {/* サイズ */}
         <div className="space-y-2">
-          <Label className="text-base font-semibold">サイズ</Label>
+          <Label className="field-label">サイズ</Label>
           <Controller
             name="size"
             control={control}
@@ -111,13 +112,13 @@ const Home = () => {
               <RadioGroup
                 value={String(field.value)}
                 onValueChange={(v) => field.onChange(Number(v))}
-                className="flex gap-3"
+                className="flex flex-wrap gap-3"
               >
                 {sizeOptions.map((opt) => (
                   <Label
                     key={opt.value}
                     htmlFor={`size-${opt.value}`}
-                    className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-normal transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+                    className="option-chip"
                   >
                     <RadioGroupItem value={opt.value} id={`size-${opt.value}`} />
                     {opt.label}

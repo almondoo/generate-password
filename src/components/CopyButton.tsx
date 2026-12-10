@@ -10,9 +10,10 @@ export const CopyButton = ({
   onClick: () => void;
 }) => (
   <Button
+    type="button"
     variant="ghost"
     size="icon"
-    className="h-8 w-8"
+    className="size-11 sm:size-10"
     onClick={onClick}
     aria-label={copied ? 'コピー済み' : 'コピー'}
   >
@@ -25,7 +26,7 @@ export const CopyButton = ({
           exit={{ scale: 0 }}
           transition={{ duration: 0.15 }}
         >
-          <Check className="h-4 w-4 text-green-500" />
+          <Check aria-hidden="true" className="size-4 text-success" />
         </motion.span>
       ) : (
         <motion.span
@@ -35,7 +36,7 @@ export const CopyButton = ({
           exit={{ scale: 0 }}
           transition={{ duration: 0.15 }}
         >
-          <Copy className="h-4 w-4" />
+          <Copy aria-hidden="true" className="size-4" />
         </motion.span>
       )}
     </AnimatePresence>

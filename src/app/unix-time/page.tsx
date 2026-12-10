@@ -42,7 +42,7 @@ const Home = () => {
   return (
     <ToolPageLayout icon={Clock} title="Unix時間変換" contentClassName="space-y-6">
       <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-        <Button type="button" className="w-full" onClick={handleNow}>
+        <Button type="button" variant="outline" className="w-full" onClick={handleNow}>
           現在時刻
         </Button>
       </motion.div>
@@ -91,7 +91,8 @@ const Home = () => {
 
       <div className="space-y-4">
         <h3 className="text-sm font-semibold">日時 → タイムスタンプ</h3>
-        <div className="flex gap-2">
+        {/* モバイルはボタンを入力の下に全幅で配置、sm以上は横並び */}
+        <div className="flex flex-col gap-2 sm:flex-row">
           <Input
             type="datetime-local"
             value={dateInput}
@@ -99,7 +100,7 @@ const Home = () => {
             step="1"
             className="font-mono"
           />
-          <Button onClick={handleDateConvert}>変換</Button>
+          <Button className="w-full sm:w-auto" onClick={handleDateConvert}>変換</Button>
         </div>
         <AnimatePresence>
           {tsResult && (

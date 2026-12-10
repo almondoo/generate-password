@@ -36,7 +36,7 @@ const HashPage = () => {
     <GeneratorPage icon={FileDigit} title="ハッシュ生成" buttonLabel="ハッシュ生成" results={generatedHashes} onSubmit={handleSubmit(onSubmit)}>
       {/* テキスト入力 */}
       <div className="space-y-2">
-        <Label htmlFor="textField" className="text-base font-semibold">
+        <Label htmlFor="textField" className="field-label">
           入力テキスト
         </Label>
         <Controller
@@ -50,7 +50,7 @@ const HashPage = () => {
 
       {/* アルゴリズム */}
       <div className="space-y-2">
-        <Label className="text-base font-semibold">アルゴリズム</Label>
+        <Label className="field-label">アルゴリズム</Label>
         <Controller
           name="algorithm"
           control={control}
@@ -58,16 +58,16 @@ const HashPage = () => {
             <RadioGroup
               value={field.value}
               onValueChange={(v) => field.onChange(v as HashAlgorithm)}
-              className="flex gap-3"
+              className="flex flex-wrap gap-2"
             >
               {ALGORITHMS.map(({ value, label }) => (
                 <Label
                   key={value}
                   htmlFor={`algo-${value}`}
-                  className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-normal transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+                  className="option-chip whitespace-nowrap"
                 >
                   <RadioGroupItem value={value} id={`algo-${value}`} />
-                  {label}
+                  <span className="whitespace-nowrap">{label}</span>
                 </Label>
               ))}
             </RadioGroup>
@@ -77,7 +77,7 @@ const HashPage = () => {
 
       {/* ケース */}
       <div className="space-y-2">
-        <Label className="text-base font-semibold">ケース</Label>
+        <Label className="field-label">ケース</Label>
         <Controller
           name="uppercase"
           control={control}
@@ -85,13 +85,13 @@ const HashPage = () => {
             <RadioGroup
               value={field.value ? 'upper' : 'lower'}
               onValueChange={(v) => field.onChange(v === 'upper')}
-              className="flex gap-3"
+              className="flex flex-wrap gap-2"
             >
-              <Label htmlFor="case-lower" className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-normal transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+              <Label htmlFor="case-lower" className="option-chip">
                 <RadioGroupItem value="lower" id="case-lower" />
                 小文字
               </Label>
-              <Label htmlFor="case-upper" className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-normal transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+              <Label htmlFor="case-upper" className="option-chip">
                 <RadioGroupItem value="upper" id="case-upper" />
                 大文字
               </Label>

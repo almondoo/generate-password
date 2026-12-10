@@ -5,8 +5,10 @@ import ToolPageLayout from '@/components/ToolPageLayout';
 import { Textarea } from '@/components/ui/textarea';
 import { CopyButton } from '@/components/CopyButton';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
-import { ArrowLeftRight } from 'lucide-react';
-import type { ComponentType } from 'react';
+import { cn } from '@/lib/utils';
+import { useIsMac } from '@/hooks/useIsMac';
+import { ArrowLeftRight, CircleAlert } from 'lucide-react';
+import type { ComponentType, KeyboardEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useState } from 'react';
 
@@ -34,6 +36,7 @@ const TwoModeConverterPage = ({ config }: { config: TwoModeConverterConfig }) =>
   const [output, setOutput] = useState('');
   const [error, setError] = useState('');
   const { copiedKey, copy } = useCopyToClipboard();
+  const isMac = useIsMac();
 
   const mode = isA ? config.modeA : config.modeB;
 
@@ -47,6 +50,14 @@ const TwoModeConverterPage = ({ config }: { config: TwoModeConverterConfig }) =>
     }
   }, [mode, input, config.errorMessage]);
 
+  // 入力欄内での Cmd/Ctrl + Enter で変換を実行（IME 変換中は無視）
+  const handleInputKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      handleConvert();
+    }
+  };
+
   const toggleMode = useCallback(() => {
     setIsA((prev) => !prev);
     setInput(output);
@@ -54,28 +65,70 @@ const TwoModeConverterPage = ({ config }: { config: TwoModeConverterConfig }) =>
     setError('');
   }, [output]);
 
+  const selectMode = (a: boolean) => {
+    setIsA(a);
+    setError('');
+  };
+
   return (
     <ToolPageLayout icon={config.icon} title={config.title}>
-      <div className="flex items-center gap-2">
-        <Button
-          variant={isA ? 'default' : 'outline'}
-          onClick={() => { setIsA(true); setError(''); }}
+      {/* sm 未満ではセグメントを全幅にし、入れ替えボタンは次の行の右端に置く */}
+      <div className="flex flex-wrap items-center gap-2">
+        {/* セグメントコントロール（radiogroup。矢印キーで切替、選択中のみ tab 停止） */}
+        <div
+          role="radiogroup"
+          aria-label="変換モード"
+          className="flex w-full gap-1 rounded-xl border bg-muted/40 p-1 max-[379px]:flex-col sm:inline-flex sm:w-auto"
         >
-          {config.modeA.label}
-        </Button>
+          {[
+            { value: true, label: config.modeA.label },
+            { value: false, label: config.modeB.label },
+          ].map((seg) => {
+            const checked = isA === seg.value;
+            return (
+              <button
+                key={String(seg.value)}
+                type="button"
+                role="radio"
+                aria-checked={checked}
+                tabIndex={checked ? 0 : -1}
+                onClick={() => selectMode(seg.value)}
+                onKeyDown={(e) => {
+                  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+                    e.preventDefault();
+                    const target = !seg.value;
+                    selectMode(target);
+                    const buttons = e.currentTarget.parentElement?.querySelectorAll('button');
+                    buttons?.[target ? 0 : 1]?.focus();
+                  }
+                }}
+                className={cn(
+                  'relative inline-flex h-11 flex-1 max-[379px]:flex-none cursor-pointer touch-manipulation items-center justify-center rounded-lg px-2 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:h-10 sm:flex-none sm:px-4 sm:text-sm',
+                  checked ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {checked && (
+                  <motion.span
+                    layoutId={`${config.id}-segment`}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-lg bg-primary/15 ring-1 ring-primary/40"
+                    transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                  />
+                )}
+                <span className="relative">{seg.label}</span>
+              </button>
+            );
+          })}
+        </div>
         <Button
+          type="button"
           variant="ghost"
           size="icon"
+          className="ml-auto size-11 sm:ml-0 sm:size-10"
           onClick={toggleMode}
           aria-label="入出力を入れ替える"
         >
-          <ArrowLeftRight className="h-4 w-4" />
-        </Button>
-        <Button
-          variant={!isA ? 'default' : 'outline'}
-          onClick={() => { setIsA(false); setError(''); }}
-        >
-          {config.modeB.label}
+          <ArrowLeftRight aria-hidden="true" />
         </Button>
       </div>
 
@@ -89,26 +142,47 @@ const TwoModeConverterPage = ({ config }: { config: TwoModeConverterConfig }) =>
           transition={{ duration: 0.2 }}
         >
           <div className="space-y-2">
-            <label htmlFor={`${config.id}-input`} className="text-sm font-medium">
+            <label htmlFor={`${config.id}-input`} className="field-label block">
               {mode.inputLabel}
             </label>
             <Textarea
               id={`${config.id}-input`}
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleInputKeyDown}
               placeholder={mode.placeholder}
               rows={5}
+              aria-invalid={error ? true : undefined}
               className="font-mono"
             />
           </div>
 
-          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-            <Button type="button" className="w-full" onClick={handleConvert}>
-              {mode.buttonLabel}
-            </Button>
-          </motion.div>
+          <Button
+            type="button"
+            size="lg"
+            className="w-full"
+            onClick={handleConvert}
+            aria-keyshortcuts="Control+Enter Meta+Enter"
+          >
+            {mode.buttonLabel}
+            <kbd
+              aria-hidden="true"
+              data-hint
+              className="ml-1 hidden rounded border border-primary-foreground/30 px-1.5 py-0.5 font-mono text-[11px] font-normal sm:inline"
+            >
+              {isMac ? '⌘↵' : 'Ctrl↵'}
+            </kbd>
+          </Button>
 
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            >
+              <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
 
           <AnimatePresence>
             {output && (
@@ -120,7 +194,7 @@ const TwoModeConverterPage = ({ config }: { config: TwoModeConverterConfig }) =>
                 transition={{ duration: 0.3 }}
               >
                 <div className="flex items-center justify-between">
-                  <label htmlFor={`${config.id}-output`} className="text-sm font-medium">
+                  <label htmlFor={`${config.id}-output`} className="field-label">
                     {mode.outputLabel}
                   </label>
                   <CopyButton copied={copiedKey !== null} onClick={() => copy(output)} />
@@ -130,7 +204,7 @@ const TwoModeConverterPage = ({ config }: { config: TwoModeConverterConfig }) =>
                   value={output}
                   readOnly
                   rows={5}
-                  className="font-mono"
+                  className="bg-muted/40 font-mono"
                 />
               </motion.div>
             )}

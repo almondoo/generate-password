@@ -30,7 +30,7 @@ const Home = () => {
     <GeneratorPage icon={Clock} title="ULID 生成" buttonLabel="ULID生成" results={generatedUlids} onSubmit={handleSubmit(onSubmit)}>
       {/* ケース */}
       <div className="space-y-2">
-        <Label className="text-base font-semibold">ケース</Label>
+        <Label className="field-label">ケース</Label>
         <Controller
           name="lowercase"
           control={control}
@@ -40,11 +40,11 @@ const Home = () => {
               onValueChange={(v) => field.onChange(v === 'lower')}
               className="flex gap-3"
             >
-              <Label htmlFor="ulid-case-upper" className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-normal transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+              <Label htmlFor="ulid-case-upper" className="option-chip">
                 <RadioGroupItem value="upper" id="ulid-case-upper" />
                 大文字
               </Label>
-              <Label htmlFor="ulid-case-lower" className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-normal transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+              <Label htmlFor="ulid-case-lower" className="option-chip">
                 <RadioGroupItem value="lower" id="ulid-case-lower" />
                 小文字
               </Label>

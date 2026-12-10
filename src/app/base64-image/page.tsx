@@ -5,19 +5,22 @@ import { Button } from '@/components/ui/button';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { Textarea } from '@/components/ui/textarea';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
-import { ImageIcon } from 'lucide-react';
+import { ImageIcon, Upload } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 const Base64ImagePage = () => {
   const [base64Output, setBase64Output] = useState('');
   const [previewInput, setPreviewInput] = useState('');
   const [previewSrc, setPreviewSrc] = useState('');
+  const [fileName, setFileName] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { copiedKey, copy } = useCopyToClipboard();
 
   const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setFileName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
       setBase64Output(reader.result as string);
@@ -33,13 +36,35 @@ const Base64ImagePage = () => {
   return (
     <ToolPageLayout icon={ImageIcon} title="Base64画像変換" contentClassName="space-y-6">
       <div className="space-y-4">
-        <h3 className="text-sm font-medium">画像 → Base64</h3>
+        <h3 className="field-label">画像 → Base64</h3>
+        {/* ネイティブのfile inputは視覚的に隠し、Buttonから起動して選択中のファイル名を表示する */}
         <input
+          ref={fileInputRef}
+          id="b64-file"
           type="file"
           accept="image/*"
           onChange={handleFileChange}
-          className="block w-full text-sm file:mr-4 file:rounded file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-medium file:text-primary-foreground hover:file:bg-primary/90"
+          className="sr-only"
+          aria-hidden="true"
+          tabIndex={-1}
         />
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 w-full cursor-pointer sm:h-10 sm:w-auto"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Upload className="mr-2 h-4 w-4" />
+            画像を選択
+          </Button>
+          <span
+            className="min-w-0 truncate text-sm text-muted-foreground"
+            aria-live="polite"
+          >
+            {fileName || '選択されていません'}
+          </span>
+        </div>
         <AnimatePresence>
           {base64Output && (
             <motion.div
@@ -60,7 +85,7 @@ const Base64ImagePage = () => {
                 value={base64Output}
                 readOnly
                 rows={4}
-                className="font-mono text-xs"
+                className="font-mono"
               />
             </motion.div>
           )}
@@ -70,13 +95,13 @@ const Base64ImagePage = () => {
       <hr />
 
       <div className="space-y-4">
-        <h3 className="text-sm font-medium">Base64 → 画像プレビュー</h3>
+        <h3 className="field-label">Base64 → 画像プレビュー</h3>
         <Textarea
           value={previewInput}
           onChange={(e) => setPreviewInput(e.target.value)}
           placeholder="Base64文字列を貼り付け..."
           rows={4}
-          className="font-mono text-xs"
+          className="font-mono"
         />
         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
           <Button type="button" className="w-full" onClick={handlePreview}>

@@ -4,8 +4,8 @@ import { Button } from '@/components/ui/button';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import ResultListCard from '@/components/ResultListCard';
 import useResultList from '@/app/useResultList';
-import { motion } from 'motion/react';
-import type { ComponentType, ReactNode } from 'react';
+import { useIsMac } from '@/hooks/useIsMac';
+import type { ComponentType, KeyboardEvent, ReactNode } from 'react';
 
 interface GeneratorPageProps {
   icon: ComponentType<{ className?: string }>;
@@ -27,6 +27,15 @@ const GeneratorPage = ({
   notice,
 }: GeneratorPageProps) => {
   const { resultRef, copiedIndex, handleCopy } = useResultList(results);
+  const isMac = useIsMac();
+
+  // Cmd/Ctrl + Enter でフォーム内のどこからでも送信
+  const handleKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      e.currentTarget.requestSubmit();
+    }
+  };
 
   return (
     <ToolPageLayout
@@ -42,13 +51,23 @@ const GeneratorPage = ({
         />
       }
     >
-      <form onSubmit={onSubmit} className="space-y-6">
+      <form onSubmit={onSubmit} onKeyDown={handleKeyDown} className="space-y-6">
         {children}
-        <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-          <Button type="submit" className="w-full">
-            {buttonLabel}
-          </Button>
-        </motion.div>
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full"
+          aria-keyshortcuts="Control+Enter Meta+Enter"
+        >
+          {buttonLabel}
+          <kbd
+            aria-hidden="true"
+            data-hint
+            className="ml-1 hidden rounded border border-primary-foreground/30 px-1.5 py-0.5 font-mono text-[11px] font-normal sm:inline"
+          >
+            {isMac ? '⌘↵' : 'Ctrl↵'}
+          </kbd>
+        </Button>
       </form>
     </ToolPageLayout>
   );

@@ -33,7 +33,7 @@ const Home = () => {
     <GeneratorPage icon={Fingerprint} title="UUID v4 生成" buttonLabel="UUID生成" results={generatedUuids} onSubmit={handleSubmit(onSubmit)}>
       {/* ケース */}
       <div className="space-y-2">
-        <Label className="text-base font-semibold">ケース</Label>
+        <Label className="field-label">ケース</Label>
         <Controller
           name="uppercase"
           control={control}
@@ -43,11 +43,11 @@ const Home = () => {
               onValueChange={(v) => field.onChange(v === 'upper')}
               className="flex gap-3"
             >
-              <Label htmlFor="case-lower" className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-normal transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+              <Label htmlFor="case-lower" className="option-chip">
                 <RadioGroupItem value="lower" id="case-lower" />
                 小文字
               </Label>
-              <Label htmlFor="case-upper" className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-normal transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+              <Label htmlFor="case-upper" className="option-chip">
                 <RadioGroupItem value="upper" id="case-upper" />
                 大文字
               </Label>
@@ -58,13 +58,13 @@ const Home = () => {
 
       {/* オプション */}
       <div className="space-y-2">
-        <Label className="text-base font-semibold">オプション</Label>
+        <Label className="field-label">オプション</Label>
         <div className="flex flex-wrap gap-4">
           <Controller
             name="hyphen"
             control={control}
             render={({ field }) => (
-              <Label htmlFor="opt-hyphen" className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-normal transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+              <Label htmlFor="opt-hyphen" className="option-chip">
                 <Checkbox
                   id="opt-hyphen"
                   checked={field.value}
@@ -78,7 +78,7 @@ const Home = () => {
             name="braces"
             control={control}
             render={({ field }) => (
-              <Label htmlFor="opt-braces" className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-normal transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+              <Label htmlFor="opt-braces" className="option-chip">
                 <Checkbox
                   id="opt-braces"
                   checked={field.value}

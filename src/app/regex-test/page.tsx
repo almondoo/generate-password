@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -41,17 +41,30 @@ const RegexTestPage = () => {
         />
       </div>
 
-      <div className="flex gap-2">
-        {flagOptions.map(f => (
-          <Button
-            key={f}
-            variant={flags.includes(f) ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => toggleFlag(f)}
-          >
-            {f}
-          </Button>
-        ))}
+      <div className="space-y-2">
+        <span id="regex-flags-label" className="field-label">フラグ</span>
+        <div role="group" aria-labelledby="regex-flags-label" className="flex gap-2">
+          {flagOptions.map(f => {
+            const active = flags.includes(f);
+            return (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={active}
+                onClick={() => toggleFlag(f)}
+                // 押下状態は薄い緑の着色で示し、solid greenはCTA専用に残す
+                className={cn(
+                  'size-11 cursor-pointer rounded-md border font-mono text-sm transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-10',
+                  active
+                    ? 'border-primary/40 bg-primary/15 text-foreground'
+                    : 'border-input bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground',
+                )}
+              >
+                {f}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="space-y-2">

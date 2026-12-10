@@ -62,7 +62,7 @@ const Home = () => {
 
       {/* 区切り文字 */}
       <div className="space-y-2">
-        <Label className="text-base font-semibold">区切り文字</Label>
+        <Label className="field-label">区切り文字</Label>
         <Controller
           name="separator"
           control={control}
@@ -76,7 +76,7 @@ const Home = () => {
                 <Label
                   key={opt.value}
                   htmlFor={`sep-${opt.value}`}
-                  className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-normal transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+                  className="option-chip"
                 >
                   <RadioGroupItem value={opt.value} id={`sep-${opt.value}`} />
                   {opt.label}
@@ -89,13 +89,13 @@ const Home = () => {
 
       {/* 先頭大文字 */}
       <div className="space-y-2">
-        <Label className="text-base font-semibold">オプション</Label>
+        <Label className="field-label">オプション</Label>
         <div className="flex flex-wrap gap-4">
           <Controller
             name="capitalize"
             control={control}
             render={({ field }) => (
-              <Label htmlFor="opt-capitalize" className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-normal transition-colors hover:bg-accent has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+              <Label htmlFor="opt-capitalize" className="option-chip">
                 <Checkbox
                   id="opt-capitalize"
                   checked={field.value}

@@ -23,24 +23,27 @@ const PercentCalcPage = () => {
     <ToolPageLayout icon={Percent} title="パーセント計算" contentClassName="space-y-6">
       <div className="space-y-3 rounded-md border p-4">
         <p className="text-sm font-medium">AはBの何%？</p>
-        <div className="flex items-center gap-2">
+        {/* sm未満は入力と助詞を1行、結果を次の行に折り返す */}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-3 sm:flex-nowrap">
           <Input
             type="number"
             value={wp_a}
             onChange={(e) => setWpA(e.target.value)}
             placeholder="A"
-            className="w-28"
+            aria-label="A"
+            className="min-w-0 flex-1 sm:w-28 sm:flex-none"
           />
-          <span className="text-sm">は</span>
+          <span className="text-sm whitespace-nowrap">は</span>
           <Input
             type="number"
             value={wp_b}
             onChange={(e) => setWpB(e.target.value)}
             placeholder="B"
-            className="w-28"
+            aria-label="B"
+            className="min-w-0 flex-1 sm:w-28 sm:flex-none"
           />
-          <span className="text-sm">の</span>
-          <span className="font-mono font-bold">
+          <span className="text-sm whitespace-nowrap">の</span>
+          <span className="basis-full font-mono font-bold sm:basis-auto">
             {wpResult !== null ? `${wpResult.toFixed(2)}%` : '—'}
           </span>
         </div>
@@ -48,24 +51,26 @@ const PercentCalcPage = () => {
 
       <div className="space-y-3 rounded-md border p-4">
         <p className="text-sm font-medium">AのB%は？</p>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-3 sm:flex-nowrap">
           <Input
             type="number"
             value={po_a}
             onChange={(e) => setPoA(e.target.value)}
             placeholder="A"
-            className="w-28"
+            aria-label="A"
+            className="min-w-0 flex-1 sm:w-28 sm:flex-none"
           />
-          <span className="text-sm">の</span>
+          <span className="text-sm whitespace-nowrap">の</span>
           <Input
             type="number"
             value={po_b}
             onChange={(e) => setPoB(e.target.value)}
             placeholder="B"
-            className="w-28"
+            aria-label="B"
+            className="min-w-0 flex-1 sm:w-28 sm:flex-none"
           />
-          <span className="text-sm">%は</span>
-          <span className="font-mono font-bold">
+          <span className="text-sm whitespace-nowrap">%は</span>
+          <span className="basis-full font-mono font-bold sm:basis-auto">
             {poResult !== null ? poResult.toFixed(2) : '—'}
           </span>
         </div>
@@ -79,19 +84,21 @@ const PercentCalcPage = () => {
             value={as_a}
             onChange={(e) => setAsA(e.target.value)}
             placeholder="A"
-            className="w-28"
+            aria-label="A"
+            className="min-w-0 flex-1 sm:w-28 sm:flex-none"
           />
-          <span className="text-sm">に</span>
+          <span className="text-sm whitespace-nowrap">に</span>
           <Input
             type="number"
             value={as_b}
             onChange={(e) => setAsB(e.target.value)}
             placeholder="B"
-            className="w-28"
+            aria-label="B"
+            className="min-w-0 flex-1 sm:w-28 sm:flex-none"
           />
-          <span className="text-sm">%</span>
+          <span className="text-sm whitespace-nowrap">%</span>
         </div>
-        <div className="flex gap-4 text-sm">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <span>足す: <span className="font-mono font-bold">{asAddResult !== null ? asAddResult.toFixed(2) : '—'}</span></span>
           <span>引く: <span className="font-mono font-bold">{asSubResult !== null ? asSubResult.toFixed(2) : '—'}</span></span>
         </div>

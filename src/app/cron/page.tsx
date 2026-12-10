@@ -5,9 +5,10 @@ import { Button } from '@/components/ui/button';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { Input } from '@/components/ui/input';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
-import { ArrowLeftRight, Clock } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCallback, useRef, useState, type RefObject } from 'react';
+import { cn } from '@/lib/utils';
+import { useCallback, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import {
   buildCron,
   DOM_OPTIONS,
@@ -20,6 +21,11 @@ import {
 import { describeCron, getNextExecutions } from './parseCron';
 
 type Mode = 'parse' | 'build';
+
+const modeOptions: { id: Mode; label: string }[] = [
+  { id: 'parse', label: '解説' },
+  { id: 'build', label: 'ビルダー' },
+];
 
 const CronPage = () => {
   const [mode, setMode] = useState<Mode>('parse');
@@ -73,11 +79,21 @@ const CronPage = () => {
     }
   }, [schedule]);
 
-  const toggleMode = useCallback(() => {
-    setMode((prev) => (prev === 'parse' ? 'build' : 'parse'));
+  const selectMode = useCallback((next: Mode) => {
+    setMode(next);
     setError('');
     setBuildError('');
   }, []);
+
+  // 矢印キーでラジオ間を移動（選択も追従）
+  const handleModeKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+    if (!keys.includes(e.key)) return;
+    e.preventDefault();
+    const next: Mode = mode === 'parse' ? 'build' : 'parse';
+    selectMode(next);
+    e.currentTarget.querySelector<HTMLButtonElement>(`[data-mode="${next}"]`)?.focus();
+  };
 
   const updateField = (field: keyof CronSchedule, value: string) => {
     setSchedule((prev) => ({ ...prev, [field]: value }));
@@ -85,27 +101,38 @@ const CronPage = () => {
 
   return (
     <ToolPageLayout icon={Clock} title={`Cron式 ${mode === 'parse' ? '解説' : 'ビルダー'}`}>
-      <div className="flex items-center gap-2">
-        <Button
-          variant={mode === 'parse' ? 'default' : 'outline'}
-          onClick={() => { setMode('parse'); setError(''); }}
+      {/* モード切替: 着色セグメントコントロール（radiogroup） */}
+      <div className="space-y-2">
+        <span id="cron-mode-label" className="field-label">モード</span>
+        <div
+          role="radiogroup"
+          aria-labelledby="cron-mode-label"
+          className="grid grid-cols-2 gap-1 rounded-lg border bg-muted/40 p-1"
+          onKeyDown={handleModeKeyDown}
         >
-          解説
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={toggleMode}
-          aria-label="モード切替"
-        >
-          <ArrowLeftRight className="h-4 w-4" />
-        </Button>
-        <Button
-          variant={mode === 'build' ? 'default' : 'outline'}
-          onClick={() => { setMode('build'); setBuildError(''); }}
-        >
-          ビルダー
-        </Button>
+          {modeOptions.map((o) => {
+            const selected = mode === o.id;
+            return (
+              <button
+                key={o.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                tabIndex={selected ? 0 : -1}
+                data-mode={o.id}
+                onClick={() => selectMode(o.id)}
+                className={cn(
+                  'h-11 cursor-pointer rounded-md border px-3 text-sm whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-9',
+                  selected
+                    ? 'border-primary/40 bg-primary/15 text-foreground'
+                    : 'border-transparent text-muted-foreground hover:bg-accent hover:text-foreground',
+                )}
+              >
+                {o.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <AnimatePresence mode="wait">

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import ToolPageLayout from '@/components/ToolPageLayout';
 import { Textarea } from '@/components/ui/textarea';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+import { cn } from '@/lib/utils';
 import { ArrowDownAZ } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useState } from 'react';
@@ -30,17 +31,24 @@ const TextSortPage = () => {
           id="sort-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="ソートするテキストを入力（1行1項目）..."
+          placeholder="1行1項目で入力..."
           rows={8}
           className="font-mono"
         />
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      {/* モバイルは2x2、sm以上は横並び */}
+      <div className="grid grid-cols-2 gap-2 sm:flex">
         {([['asc', '昇順'], ['desc', '降順'], ['unique', '重複除去'], ['shuffle', 'シャッフル']] as const).map(([value, label]) => (
           <Button
             key={value}
-            variant={mode === value ? 'default' : 'outline'}
+            // 選択状態は淡い緑で示し、塗りの緑は実行ボタンだけに使う
+            className={cn(
+              'whitespace-nowrap',
+              mode === value && 'border-primary/40 bg-primary/15 text-foreground hover:bg-primary/20',
+            )}
+            variant="outline"
+            aria-pressed={mode === value}
             onClick={() => setMode(value)}
           >
             {label}
