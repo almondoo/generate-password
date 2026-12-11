@@ -15,6 +15,7 @@ interface GeneratorPageProps {
   onSubmit: (e: React.FormEvent) => void;
   children: ReactNode;
   notice?: ReactNode;
+  colorizeResults?: boolean;
 }
 
 const GeneratorPage = ({
@@ -25,6 +26,7 @@ const GeneratorPage = ({
   onSubmit,
   children,
   notice,
+  colorizeResults = false,
 }: GeneratorPageProps) => {
   const { resultRef, copiedIndex, handleCopy } = useResultList(results);
   const isMac = useIsMac();
@@ -48,6 +50,7 @@ const GeneratorPage = ({
           copiedIndex={copiedIndex}
           onCopy={handleCopy}
           notice={notice}
+          colorize={colorizeResults}
         />
       }
     >

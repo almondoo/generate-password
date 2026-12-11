@@ -1,6 +1,7 @@
 import Header from '@/components/Header';
 import Providers from '@/components/Providers';
 import Sidebar from '@/components/Sidebar';
+import SiteFooter from '@/components/SiteFooter';
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Sans_JP, JetBrains_Mono } from 'next/font/google';
 import { ReactNode } from 'react';
@@ -54,8 +55,15 @@ const RootLayout = ({ children }: Props) => {
           <Header />
           <div className="flex">
             <Sidebar />
-            <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 py-10 outline-none sm:px-8">
-              <div className="mx-auto w-full max-w-3xl">{children}</div>
+            <main
+              id="main"
+              tabIndex={-1}
+              className="min-w-0 flex-1 px-4 pt-10 pb-8 outline-none sm:px-8 sm:pt-14"
+            >
+              <div className="mx-auto w-full max-w-3xl xl:max-w-4xl">
+                {children}
+                <SiteFooter />
+              </div>
             </main>
           </div>
         </Providers>

@@ -1,18 +1,21 @@
 'use client';
 
 import { useCommandPalette } from '@/components/CommandPalette';
+import EntropyMeter from '@/components/EntropyMeter';
 import GeneratorPage from '@/components/GeneratorPage';
+import ScrambleWord from '@/components/ScrambleWord';
 import { useIsMac } from '@/hooks/useIsMac';
-import { tools } from '@/lib/tools';
+import { toolCategories, tools } from '@/lib/tools';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Key } from 'lucide-react';
+import { Key, Search } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { PasswordInputs, SYMBOL } from './generatePassword';
+import { estimateEntropy } from './passwordEntropy';
 import useGeneratePassword from './useGeneratePassword';
 
 const levels = [
@@ -25,37 +28,84 @@ const levels = [
 const CUSTOM_NUMBER = '4';
 const symbolChars = SYMBOL.split('');
 
-// ホーム上部のコンパクトなヒーロー（見出し h1 はジェネレーター側に 1 つだけ）
+// ヒーローで切り替えて見せる動詞（参照を固定するためモジュール定数）
+const VERBS = ['Convert.', 'Format.', 'Decode.', 'Hash.', 'Parse.', 'Diff.'] as const;
+
+const step = (i: number) => ({ '--i': i }) as CSSProperties;
+
+// ホーム上部のヒーロー（見出し h1 はジェネレーター側に 1 つだけ）
 const Hero = () => {
   const { openCommandPalette } = useCommandPalette();
   const isMac = useIsMac();
 
   return (
-    <section aria-label="イントロ" className="mb-4 space-y-2 sm:mb-8 sm:space-y-3">
-      <p className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-        {'// developer toolkit'}
-      </p>
-      <p className="font-mono text-2xl leading-[1.1] font-semibold tracking-tight sm:text-3xl lg:text-4xl">
-        Generate. Encode. <span className="text-primary">Convert.</span>
-      </p>
-      {/* sm 未満ではヘッダーに検索があるため、説明文と検索ボタンは隠してフォームを上に寄せる */}
-      <p className="hidden text-sm text-muted-foreground [text-wrap:balance] [word-break:auto-phrase] sm:block sm:text-base">
-        開発で使う {tools.length} の小さな道具を、ひとつの場所に。
-      </p>
-      <button
-        type="button"
-        onClick={openCommandPalette}
-        aria-label="ツールを検索する（コマンドパレットを開く）"
-        className="hidden h-10 cursor-pointer sm:inline-flex touch-manipulation items-center gap-2 rounded-lg border border-input px-3 text-sm text-muted-foreground transition-colors duration-150 outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-coarse:h-11"
+    <section aria-label="イントロ" className="mb-10 space-y-5 sm:mb-16 sm:space-y-7">
+      <p
+        className="animate-rise flex items-center gap-2.5 font-mono text-[11px] tracking-[0.2em] text-muted-foreground uppercase"
+        style={step(0)}
       >
-        <span>ツールを検索</span>
-        <kbd
+        <span
           aria-hidden="true"
-          className="rounded-md border px-1.5 py-0.5 font-mono text-[11px] [@media(hover:none)]:hidden"
+          className="size-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--primary)]"
+        />
+        <span className="whitespace-nowrap">Developer toolkit</span>
+        <span aria-hidden="true" className="text-foreground/30">
+          /
+        </span>
+        <span className="whitespace-nowrap tabular-nums">
+          {tools.length} tools
+          {/* 狭い画面では 1 行に収めるためカテゴリ数を省く */}
+          <span className="max-sm:hidden"> · {toolCategories.length} categories</span>
+        </span>
+      </p>
+
+      {/* 等幅の大見出し。3 語目は動詞が入れ替わる（読み上げは固定文言） */}
+      <p className="font-mono text-[clamp(1.875rem,7.4vw,4.25rem)] leading-[0.98] font-semibold tracking-[-0.045em]">
+        <span className="sr-only">Generate. Encode. Convert.</span>
+        <span aria-hidden="true" className="animate-rise block" style={step(1)}>
+          Generate. Encode.
+        </span>
+        <span
+          aria-hidden="true"
+          className="animate-rise block whitespace-nowrap"
+          style={step(2)}
         >
-          {isMac ? '⌘K' : 'Ctrl K'}
-        </kbd>
-      </button>
+          <ScrambleWord
+            words={VERBS}
+            className="text-primary [text-shadow:0_0_36px_color-mix(in_oklab,var(--primary)_45%,transparent)]"
+          />
+          <span className="animate-caret ml-[0.12em] inline-block h-[0.78em] w-[0.42em] translate-y-[0.08em] bg-primary/90" />
+        </span>
+      </p>
+
+      {/* sm 未満ではヘッダーに検索があるため、説明文と検索ボタンは隠してフォームを上に寄せる */}
+      <div
+        className="animate-rise hidden flex-wrap items-center gap-x-6 gap-y-4 sm:flex"
+        style={step(3)}
+      >
+        <button
+          type="button"
+          onClick={openCommandPalette}
+          aria-label="ツールを検索する（コマンドパレットを開く）"
+          className="group flex h-12 w-full max-w-sm cursor-pointer touch-manipulation items-center gap-3 rounded-xl border border-input bg-card/60 px-4 text-sm text-muted-foreground shadow-[inset_0_1px_0_0_var(--card-highlight)] backdrop-blur transition-[color,border-color,box-shadow] duration-200 outline-none hover:border-primary/50 hover:text-foreground hover:shadow-[inset_0_1px_0_0_var(--card-highlight),0_0_0_4px_color-mix(in_oklab,var(--primary)_10%,transparent)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <Search
+            aria-hidden="true"
+            className="size-4 shrink-0 transition-colors group-hover:text-primary"
+          />
+          <span>{tools.length} のツールから検索…</span>
+          <kbd
+            aria-hidden="true"
+            data-hint
+            className="ml-auto rounded-md border bg-background/60 px-1.5 py-0.5 font-mono text-[11px]"
+          >
+            {isMac ? '⌘K' : 'Ctrl K'}
+          </kbd>
+        </button>
+        <p className="text-sm text-muted-foreground [text-wrap:balance] [word-break:auto-phrase]">
+          開発で使う小さな道具を、ひとつの場所に。
+        </p>
+      </div>
     </section>
   );
 };
@@ -84,6 +134,13 @@ const Home = () => {
   });
 
   const watchLevel = watch('level');
+  // 入力中の設定から強度を見積もる（生成と同じ文字集合を使う）
+  const entropy = estimateEntropy({
+    level: watchLevel,
+    custom: watch('custom'),
+    symbols: watch('symbols'),
+    length: watch('length'),
+  });
 
   const onSubmit: SubmitHandler<PasswordInputs> = (data: PasswordInputs) => {
     setStringLength(Number(data.length));
@@ -98,6 +155,7 @@ const Home = () => {
       title="パスワード生成"
       buttonLabel="パスワード生成"
       results={generatedPasswords}
+      colorizeResults
       onSubmit={handleSubmit(onSubmit)}
       notice={
         generatedPasswords.length > 0 && generatedPasswords[0].length !== stringLength ? (
@@ -300,6 +358,8 @@ const Home = () => {
         )}
       </div>
       </div>
+
+      <EntropyMeter estimate={entropy} />
     </GeneratorPage>
     </>
   );

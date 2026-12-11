@@ -31,12 +31,17 @@ const ToolNav = ({ indicatorId, onNavigate, className, inSheet = false }: ToolNa
             <p
               id={labelId}
               className={cn(
-                'mb-1.5 px-3 font-mono text-xs tracking-wider text-muted-foreground uppercase',
+                'mb-1.5 flex items-center gap-2 px-3 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase',
                 // シート内ではスクロール中もカテゴリ名を上部に固定（シートヘッダーより下の層）
                 inSheet && 'sticky top-0 z-10 -mx-3 mb-0 px-6 py-2 bg-background/90 backdrop-blur'
               )}
             >
-              {category.label}
+              <span>{category.label}</span>
+              {/* 件数と罫線は装飾（aria-labelledby の名前には含めない） */}
+              <span aria-hidden="true" className="h-px flex-1 bg-border" />
+              <span aria-hidden="true" className="text-foreground/35 tabular-nums">
+                {String(category.items.length).padStart(2, '0')}
+              </span>
             </p>
             <ul aria-labelledby={labelId} className="space-y-0.5">
               {category.items.map((tool) => {
@@ -50,9 +55,9 @@ const ToolNav = ({ indicatorId, onNavigate, className, inSheet = false }: ToolNa
                       aria-current={active ? 'page' : undefined}
                       className={cn(
                         inSheet ? 'min-h-11' : 'min-h-9',
-                        'relative flex touch-manipulation items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-coarse:min-h-11',
+                        'group relative flex touch-manipulation items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-coarse:min-h-11',
                         active
-                          ? 'bg-accent/60 font-medium text-foreground'
+                          ? 'bg-linear-to-r from-primary/12 to-transparent font-medium text-foreground'
                           : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                       )}
                     >
@@ -68,7 +73,9 @@ const ToolNav = ({ indicatorId, onNavigate, className, inSheet = false }: ToolNa
                         aria-hidden="true"
                         className={cn('size-4 shrink-0', active && 'text-primary')}
                       />
-                      <span className="truncate">{tool.label}</span>
+                      <span className="truncate transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-0.5">
+                        {tool.label}
+                      </span>
                     </Link>
                   </li>
                 );

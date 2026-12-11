@@ -1,8 +1,9 @@
 'use client';
 
-import { searchTools, type Tool } from '@/lib/tools';
+import { searchTools, tools, type Tool } from '@/lib/tools';
 import { cn } from '@/lib/utils';
-import { Search } from 'lucide-react';
+import { CornerDownLeft, Search } from 'lucide-react';
+import { motion } from 'motion/react';
 import { Dialog } from 'radix-ui';
 import { useRouter } from 'next/navigation';
 import {
@@ -124,7 +125,7 @@ const CommandPalette = ({
         data-slot="palette-content"
         aria-describedby={undefined}
         onCloseAutoFocus={onCloseAutoFocus}
-        className="fixed top-[12dvh] left-1/2 z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-2xl outline-none"
+        className="fixed top-[12dvh] left-1/2 z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-2xl border bg-popover text-popover-foreground shadow-[inset_0_1px_0_0_var(--card-highlight),0_32px_80px_-24px_rgb(0_0_0/0.55),0_0_80px_-40px_var(--primary)] outline-none"
       >
         <Dialog.Title className="sr-only">ツールを検索</Dialog.Title>
         {/* 開くたびにマウントされるため、検索語と選択位置は自動でリセットされる */}
@@ -215,7 +216,13 @@ const PaletteBody = ({ onClose }: { onClose: () => void }) => {
   return (
     <div>
       <div className="flex items-center gap-3 border-b px-4">
-        <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+        <Search
+          aria-hidden="true"
+          className={cn(
+            'size-4 shrink-0 transition-colors duration-200',
+            query ? 'text-primary' : 'text-muted-foreground'
+          )}
+        />
         <input
           autoFocus
           type="text"
@@ -234,7 +241,7 @@ const PaletteBody = ({ onClose }: { onClose: () => void }) => {
             setActiveIndex(0);
           }}
           onKeyDown={onKeyDown}
-          className="h-14 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
+          className="h-14 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground sm:h-16 sm:text-lg"
         />
         <kbd className="hidden shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline">
           Esc
@@ -265,21 +272,45 @@ const PaletteBody = ({ onClose }: { onClose: () => void }) => {
                       aria-selected={active}
                       onMouseMove={() => !active && setActiveIndex(index)}
                       onClick={() => go(tool)}
-                      className={cn(
-                        'flex min-h-11 cursor-pointer touch-manipulation items-center gap-3 rounded-lg px-2 py-2 transition-colors duration-150',
-                        active && 'bg-accent'
-                      )}
+                      className="relative flex min-h-12 cursor-pointer touch-manipulation items-center gap-3 rounded-lg px-2.5 py-2"
                     >
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-card text-primary">
+                      {/* 選択位置のハイライト（項目間をスライドする） */}
+                      {active && (
+                        <motion.span
+                          layoutId="palette-active"
+                          aria-hidden="true"
+                          className="absolute inset-0 rounded-lg bg-primary/10 ring-1 ring-primary/30 ring-inset"
+                          transition={{ type: 'spring', stiffness: 700, damping: 48 }}
+                        >
+                          <span className="absolute inset-y-2.5 left-0 w-0.5 rounded-full bg-primary" />
+                        </motion.span>
+                      )}
+                      <span
+                        className={cn(
+                          'relative flex size-8 shrink-0 items-center justify-center rounded-md border bg-card transition-colors duration-150',
+                          active ? 'border-primary/40 text-primary' : 'text-muted-foreground'
+                        )}
+                      >
                         <Icon aria-hidden="true" className="size-4" />
                       </span>
-                      <span className="min-w-0 flex-1">
+                      <span className="relative min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium">
                           <Highlight text={tool.label} query={query} />
                         </span>
                         <span className="block truncate text-xs text-muted-foreground">
                           {tool.description}
                         </span>
+                      </span>
+                      {/* 右端: 選択中は Enter のヒント、それ以外はツール番号（装飾） */}
+                      <span
+                        aria-hidden="true"
+                        className="relative hidden shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums sm:block"
+                      >
+                        {active ? (
+                          <CornerDownLeft className="size-3.5 text-primary" />
+                        ) : (
+                          String(tools.indexOf(tool) + 1).padStart(2, '0')
+                        )}
                       </span>
                     </div>
                   );
@@ -300,11 +331,21 @@ const PaletteBody = ({ onClose }: { onClose: () => void }) => {
       <div
         aria-hidden="true"
         data-hint
-        className="hidden items-center gap-4 border-t px-4 py-2 font-mono text-[11px] text-muted-foreground sm:flex"
+        className="hidden items-center gap-5 border-t bg-muted/30 px-4 py-2.5 font-mono text-[11px] text-muted-foreground sm:flex"
       >
-        <span>↑↓ 移動</span>
-        <span>↵ 開く</span>
-        <span>esc 閉じる</span>
+        {[
+          ['↑↓', '移動'],
+          ['↵', '開く'],
+          ['esc', '閉じる'],
+        ].map(([key, label]) => (
+          <span key={key} className="flex items-center gap-1.5">
+            <kbd className="rounded border bg-card px-1.5 py-px text-foreground/80">{key}</kbd>
+            {label}
+          </span>
+        ))}
+        <span className="ml-auto tabular-nums">
+          {flat.length} / {tools.length}
+        </span>
       </div>
 
       {/* 結果件数を支援技術へ通知 */}

@@ -23,6 +23,10 @@
   --destructive: oklch(0.55 0.22 27);
   --destructive-foreground: oklch(0.99 0 0);
   --success: oklch(0.5 0.15 152);
+  --warning: oklch(0.5 0.13 65);
+  /* 結果表示の文字種ハイライト（数字・記号） */
+  --code-digit: oklch(0.5 0.16 250);
+  --code-symbol: oklch(0.53 0.17 35);
   --border: oklch(0.19 0.01 255 / 0.11);
   /* フォーム枠は UI 境界 3:1 を満たすため仕様値(0.16)から引き上げ */
   --input: oklch(0.19 0.01 255 / 0.5);
@@ -41,7 +45,13 @@
   --topbar-h: 3.5rem;
   --grid-dot: oklch(0.19 0.01 255 / 0.12);
   --glow: oklch(0.6 0.15 155 / 0.08);
+  --glow-2: oklch(0.7 0.1 220 / 0.07);
   --card-highlight: oklch(1 0 0 / 0.8);
+  /* 計器モチーフ（目盛り・トンボ）の線色 */
+  --tick: oklch(0.19 0.01 255 / 0.22);
+  --crop: oklch(0.19 0.01 255 / 0.3);
+  --grain-opacity: 0.035;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: light;
 }
 
@@ -64,6 +74,9 @@
   --destructive: oklch(0.7 0.19 25);
   --destructive-foreground: oklch(0.18 0.03 25);
   --success: oklch(0.84 0.19 152);
+  --warning: oklch(0.82 0.14 75);
+  --code-digit: oklch(0.8 0.11 230);
+  --code-symbol: oklch(0.8 0.13 50);
   --border: oklch(1 0 0 / 0.09);
   /* フォーム枠は UI 境界 3:1 を満たすため仕様値(0.13)から引き上げ */
   --input: oklch(1 0 0 / 0.4);
@@ -80,7 +93,11 @@
 
   --grid-dot: oklch(1 0 0 / 0.07);
   --glow: oklch(0.84 0.19 152 / 0.12);
+  --glow-2: oklch(0.7 0.12 220 / 0.08);
   --card-highlight: oklch(1 0 0 / 0.05);
+  --tick: oklch(1 0 0 / 0.18);
+  --crop: oklch(1 0 0 / 0.26);
+  --grain-opacity: 0.05;
   color-scheme: dark;
 }
 
@@ -112,6 +129,9 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-code-digit: var(--code-digit);
+  --color-code-symbol: var(--code-symbol);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -156,10 +176,22 @@
     z-index: -1;
     pointer-events: none;
     background-image:
-      radial-gradient(60% 40% at 50% 0, var(--glow), transparent),
+      radial-gradient(55% 40% at 42% 0, var(--glow), transparent),
+      radial-gradient(35% 30% at 88% 4%, var(--glow-2), transparent),
       radial-gradient(circle at 1px 1px, var(--grid-dot) 1px, transparent 0);
-    background-size: 100% 100%, 24px 24px;
+    background-size: 100% 100%, 100% 100%, 24px 24px;
     mask-image: linear-gradient(to bottom, #000 0, #000 35%, transparent 85%);
+  }
+
+  /* フィルムグレイン（背景だけに乗せ、本文の可読性には影響させない） */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   /* 未スタイルのネイティブ部品のセーフティネット（shadcn のコントロールは role を持つので対象外） */
@@ -447,6 +479,155 @@
   }
   [data-slot="sheet-content"][data-state="closed"][data-side="left"] {
     animation: sheet-out-left 200ms ease-in forwards;
+  }
+}
+
+/* ===== 計器（Instrument）モチーフ ===== */
+
+/* パネル: ポインタ位置に追従する枠線のスポットライト（--mx/--my は usePointerSpotlight が更新） */
+@layer components {
+  .panel {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .panel::before,
+  .panel::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out-expo);
+  }
+
+  /* 枠線上の光（border だけを残すマスク） */
+  .panel::before {
+    inset: -1px;
+    padding: 1px;
+    background: radial-gradient(
+      260px circle at var(--mx, 50%) var(--my, 0),
+      color-mix(in oklab, var(--primary) 75%, transparent),
+      transparent 70%
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  /* 面のほのかな照り返し（パネル背景より上・内容より下） */
+  .panel::after {
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      480px circle at var(--mx, 50%) var(--my, 0),
+      color-mix(in oklab, var(--primary) 6%, transparent),
+      transparent 70%
+    );
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .panel:hover::before,
+    .panel:hover::after {
+      opacity: 1;
+    }
+  }
+}
+
+/* トンボ（四隅のレジストレーションマーク）。パネルの外側 7px に描く装飾 */
+@utility crop-marks {
+  position: absolute;
+  inset: -7px;
+  pointer-events: none;
+  --l: 9px;
+  background:
+    linear-gradient(var(--crop) 0 0) 0 0 / var(--l) 1px,
+    linear-gradient(var(--crop) 0 0) 0 0 / 1px var(--l),
+    linear-gradient(var(--crop) 0 0) 100% 0 / var(--l) 1px,
+    linear-gradient(var(--crop) 0 0) 100% 0 / 1px var(--l),
+    linear-gradient(var(--crop) 0 0) 0 100% / var(--l) 1px,
+    linear-gradient(var(--crop) 0 0) 0 100% / 1px var(--l),
+    linear-gradient(var(--crop) 0 0) 100% 100% / var(--l) 1px,
+    linear-gradient(var(--crop) 0 0) 100% 100% / 1px var(--l);
+  background-repeat: no-repeat;
+}
+
+/* 目盛り: --n 等分の小目盛り＋5 本ごとの大目盛り＋基線（ツール総数を物差しに見立てる） */
+@utility ruler {
+  height: 10px;
+  --n: 40;
+  background:
+    repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px calc(500% / var(--n))) 0 100% / 100% 10px no-repeat,
+    repeating-linear-gradient(to right, var(--tick) 0 1px, transparent 1px calc(100% / var(--n))) 0 100% / 100% 5px no-repeat,
+    linear-gradient(var(--tick) 0 0) 0 100% / 100% 1px no-repeat;
+}
+
+/* 登場アニメーション（CSS のみ。ハイドレーション前から動き、--i で順に遅らせる） */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+}
+
+@keyframes needle-in {
+  from {
+    left: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes led-ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 60%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+/* 出力パネルを上から下へ走査する光の帯（生成ごとに再生） */
+@keyframes scan {
+  0% {
+    top: 0;
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@utility animate-scan {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: scan 1100ms cubic-bezier(0.45, 0, 0.2, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+@utility animate-rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise 700ms var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+}
+
+@utility animate-needle {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: needle-in 1100ms var(--ease-out-expo) 250ms both;
+  }
+}
+
+@utility animate-led {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: led-ping 900ms ease-out 2;
   }
 }
 
