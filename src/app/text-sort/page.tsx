@@ -49,7 +49,11 @@ const TextSortPage = () => {
             )}
             variant="outline"
             aria-pressed={mode === value}
-            onClick={() => setMode(value)}
+            onClick={() => {
+              // 並べ方を変えたら前の並べ方の結果は消す（入力はそのまま使える）
+              if (value !== mode) setOutput('');
+              setMode(value);
+            }}
           >
             {label}
           </Button>

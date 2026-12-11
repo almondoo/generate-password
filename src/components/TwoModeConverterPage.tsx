@@ -30,6 +30,13 @@ interface TwoModeConverterConfig {
   errorMessage?: string;
 }
 
+// 入出力の文字数（コードポイント単位）を計器風に表示する。装飾扱いで読み上げない
+const CharCount = ({ value }: { value: string }) => (
+  <span aria-hidden="true" className="font-mono text-[11px] text-muted-foreground tabular-nums">
+    {Array.from(value).length.toLocaleString('en-US')} chars
+  </span>
+);
+
 const TwoModeConverterPage = ({ config }: { config: TwoModeConverterConfig }) => {
   const [isA, setIsA] = useState(true);
   const [input, setInput] = useState('');
@@ -65,8 +72,12 @@ const TwoModeConverterPage = ({ config }: { config: TwoModeConverterConfig }) =>
     setError('');
   }, [output]);
 
+  // モードを切り替えたら前のモードの入出力は持ち越さない（同じモードの再選択では消さない）
   const selectMode = (a: boolean) => {
+    if (a === isA) return;
     setIsA(a);
+    setInput('');
+    setOutput('');
     setError('');
   };
 
@@ -142,9 +153,12 @@ const TwoModeConverterPage = ({ config }: { config: TwoModeConverterConfig }) =>
           transition={{ duration: 0.2 }}
         >
           <div className="space-y-2">
-            <label htmlFor={`${config.id}-input`} className="field-label block">
-              {mode.inputLabel}
-            </label>
+            <div className="flex items-baseline justify-between gap-3">
+              <label htmlFor={`${config.id}-input`} className="field-label block">
+                {mode.inputLabel}
+              </label>
+              <CharCount value={input} />
+            </div>
             <Textarea
               id={`${config.id}-input`}
               value={input}
@@ -193,11 +207,18 @@ const TwoModeConverterPage = ({ config }: { config: TwoModeConverterConfig }) =>
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.3 }}
               >
-                <div className="flex items-center justify-between">
-                  <label htmlFor={`${config.id}-output`} className="field-label">
+                <div className="flex items-center justify-between gap-3">
+                  <label htmlFor={`${config.id}-output`} className="field-label flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--primary)]"
+                    />
                     {mode.outputLabel}
                   </label>
-                  <CopyButton copied={copiedKey !== null} onClick={() => copy(output)} />
+                  <span className="flex items-center gap-1">
+                    <CharCount value={output} />
+                    <CopyButton copied={copiedKey !== null} onClick={() => copy(output)} />
+                  </span>
                 </div>
                 <Textarea
                   id={`${config.id}-output`}

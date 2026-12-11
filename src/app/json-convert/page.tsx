@@ -60,10 +60,14 @@ const ConverterPanel =({ format }: { format: FormatConfig }) => {
     setError('');
   }, [output]);
 
+  // 変換方向を切り替えたら前の方向の入出力は持ち越さない（同じ方向の再選択では消さない）
   const selectDirection = useCallback((next: boolean) => {
+    if (next === toJson) return;
     setToJson(next);
+    setInput('');
+    setOutput('');
     setError('');
-  }, []);
+  }, [toJson]);
 
   // 矢印キーでラジオ間を移動（選択も追従）
   const handleDirectionKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
